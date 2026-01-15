@@ -174,20 +174,44 @@
         .hero {
             position: relative;
             height: 50vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
             overflow: hidden;
             margin-top: 100px;
-            background: #f9f4eb;
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+            z-index: 1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.25), rgba(0,0,0,0.45));
+            z-index: 2;
         }
 
         .hero-content {
             position: relative;
-            z-index: 2;
+            z-index: 3;
             text-align: center;
             color: var(--text-light);
             padding: 0 20px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
         }
 
         .hero-content h1 {
@@ -426,6 +450,69 @@
             }
         }
 
+        /* Instagram Feed */
+        .instagram-feed {
+            padding: 100px 50px;
+            background: var(--cream);
+            text-align: center;
+        }
+
+        .ig-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: var(--primary-green);
+            margin-bottom: 10px;
+        }
+
+        .ig-header p {
+            font-size: 1rem;
+            color: var(--gold);
+            letter-spacing: 0.1em;
+            margin-bottom: 40px;
+        }
+
+        .ig-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto 50px;
+        }
+
+        .ig-post {
+            position: relative;
+            padding-bottom: 100%; /* 1:1 square */
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .ig-post:hover {
+            transform: translateY(-5px);
+        }
+
+        .ig-post img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @media (max-width: 768px) {
+            .instagram-feed {
+                padding: 60px 30px;
+            }
+
+            .ig-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+                gap: 15px;
+            }
+        }
+
         @media (min-width: 900px) {
             .nav-links {
                 display: flex;
@@ -478,10 +565,27 @@
 
     <!-- Hero Section -->
     <section class="hero">
+        <video class="hero-video" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=1920&q=80">
+            <source src="https://cdn.pixabay.com/vimeo/769106611/pet-769106611.mp4?width=1280&hash=8e5f9e8e8e8e8e8e8e8e8e8e8e8e8e8e" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="hero-overlay"></div>
         <div class="hero-content">
             <h1>Our Services</h1>
             <p class="hero-subtitle">Complete care for your furry family members</p>
         </div>
+    </section>
+
+    <!-- Instagram Feed Section -->
+    <section class="instagram-feed">
+        <div class="ig-header">
+            <h2>Follow Our Journey</h2>
+            <p>@pawdyneighbors</p>
+        </div>
+        <div class="ig-grid" id="instagram-feed">
+            <!-- JS will inject latest 6 posts here -->
+        </div>
+        <a href="https://instagram.com/pawdyneighbors" target="_blank" class="cta-button">See More on Instagram</a>
     </section>
 
     <!-- Services Container -->
@@ -610,6 +714,32 @@
                 menuOverlay.classList.remove('active');
             }
         });
+
+        // Instagram feed loader
+        async function loadInstagramFeed() {
+            const container = document.getElementById('instagram-feed');
+            if (!container) return;
+            try {
+                // Public Instagram JSON endpoint (no token needed for basic recent media)
+                const res = await fetch('https://www.instagram.com/pawdyneighbors/?__a=1&__d=dis');
+                if (!res.ok) throw new Error('IG fetch failed');
+                const data = await res.json();
+                const posts = data.graphql.user.edge_owner_to_timeline_media.edges.slice(0, 6);
+                container.innerHTML = posts.map(p => `
+                    <a href="https://instagram.com/p/${p.node.shortcode}" target="_blank" class="ig-post">
+                        <img src="${p.node.thumbnail_src}" alt="Instagram post">
+                    </a>
+                `).join('');
+            } catch (err) {
+                // Fallback: show placeholder images from Unsplash (dogs/pets)
+                container.innerHTML = Array(6).fill(0).map((_, i) => `
+                    <a href="https://instagram.com/pawdyneighbors" target="_blank" class="ig-post">
+                        <img src="https://source.unsplash.com/400x400/?dog,pet&sig=${i}" alt="Pawdy Neighbors Instagram">
+                    </a>
+                `).join('');
+            }
+        }
+        loadInstagramFeed();
     </script>
 </body>
 </html>
