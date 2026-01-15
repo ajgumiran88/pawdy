@@ -15,11 +15,11 @@
         }
 
         :root {
-            --primary-green: #5a7460;
-            --dark-green: #3d4f42;
-            --cream: #f5f3ed;
-            --gold: #d4a574;
-            --text-dark: #2c2c2c;
+            --primary-green: #4f7f67;
+            --dark-green: #2f4738;
+            --cream: #fff7eb;
+            --gold: #e2b56f;
+            --text-dark: #2e2a26;
             --text-light: #ffffff;
             --bg-dark: #1a1a1a;
         }
@@ -28,21 +28,21 @@
             font-family: 'Poppins', sans-serif;
             line-height: 1.6;
             color: var(--text-dark);
+            background: var(--cream);
         }
 
-        /* Navigation */
         nav {
             position: fixed;
             top: 0;
             left: 0;
             right: 0;
-            padding: 25px 50px;
+            padding: 20px 50px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             z-index: 1000;
-            background: rgba(26, 26, 26, 0.95);
-            backdrop-filter: blur(20px);
+            background: var(--cream);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
         }
 
         .nav-logo {
@@ -56,7 +56,7 @@
             width: 50px;
             height: 50px;
             border-radius: 50%;
-            background: var(--cream);
+            background: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -71,8 +71,34 @@
             font-family: 'Playfair Display', serif;
             font-size: 1.6rem;
             font-weight: 600;
-            color: var(--text-light);
+            color: var(--text-dark);
             letter-spacing: 0.05em;
+        }
+
+        .nav-links {
+            display: none;
+            list-style: none;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            font-size: 0.95rem;
+            text-decoration: none;
+            color: var(--text-dark);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-green);
+        }
+
+        .nav-links a.active {
+            color: var(--primary-green);
+            border-bottom: 2px solid var(--primary-green);
+            padding-bottom: 4px;
         }
 
         .hamburger {
@@ -86,7 +112,7 @@
         .hamburger span {
             width: 30px;
             height: 2px;
-            background: var(--text-light);
+            background: var(--text-dark);
             transition: all 0.3s ease;
         }
 
@@ -109,8 +135,8 @@
             right: -100%;
             width: 100%;
             height: 100vh;
-            background: rgba(26, 26, 26, 0.98);
-            backdrop-filter: blur(20px);
+            background: rgba(255, 247, 235, 0.98);
+            backdrop-filter: blur(24px);
             z-index: 999;
             display: flex;
             align-items: center;
@@ -133,15 +159,15 @@
 
         .menu-links a {
             font-family: 'Playfair Display', serif;
-            font-size: 2.5rem;
-            color: var(--text-light);
+            font-size: 2rem;
+            color: var(--text-dark);
             text-decoration: none;
             transition: color 0.3s ease;
             font-weight: 600;
         }
 
         .menu-links a:hover {
-            color: var(--gold);
+            color: var(--primary-green);
         }
 
         /* Hero Section */
@@ -153,7 +179,7 @@
             justify-content: center;
             overflow: hidden;
             margin-top: 100px;
-            background: var(--primary-green);
+            background: #f9f4eb;
         }
 
         .hero-content {
@@ -175,6 +201,7 @@
         .hero-subtitle {
             font-size: clamp(1rem, 2vw, 1.2rem);
             font-weight: 300;
+            color: var(--primary-green);
         }
 
         /* Services Section */
@@ -374,7 +401,7 @@
         /* Responsive */
         @media (max-width: 768px) {
             nav {
-                padding: 20px 30px;
+                padding: 18px 24px;
             }
 
             .services-container {
@@ -398,15 +425,37 @@
                 text-align: center;
             }
         }
+
+        @media (min-width: 900px) {
+            .nav-links {
+                display: flex;
+            }
+
+            .hamburger {
+                display: none;
+            }
+
+            .menu-overlay {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
-    <!-- Navigation -->
     <nav>
         <a href="index.html" class="nav-logo">
             <div class="logo-circle">PN</div>
             <span class="logo-text">Pawdy Neighbors</span>
         </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="boulevard.html">Boulevard</a></li>
+            <li><a href="al-manzil.html">Al Manzil</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="services.html" class="active">Services</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
         <div class="hamburger" id="hamburger">
             <span></span>
             <span></span>
