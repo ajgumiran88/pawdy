@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - Pawdy Neighbors</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #5a7460;
+            --dark-green: #3d4f42;
+            --cream: #f5f3ed;
+            --gold: #d4a574;
+            --text-dark: #2c2c2c;
+            --text-light: #ffffff;
+            --bg-dark: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: var(--cream);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+        }
+
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--text-light);
+            letter-spacing: 0.05em;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 30px;
+            height: 2px;
+            background: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Menu Overlay */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100vh;
+            background: rgba(26, 26, 26, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: right 0.4s ease;
+        }
+
+        .menu-overlay.active {
+            right: 0;
+        }
+
+        .menu-links {
+            list-style: none;
+            text-align: center;
+        }
+
+        .menu-links li {
+            margin: 30px 0;
+        }
+
+        .menu-links a {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-weight: 600;
+        }
+
+        .menu-links a:hover {
+            color: var(--gold);
+        }
+
+        /* Gallery Container */
+        .gallery-container {
+            padding: 150px 50px 100px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .gallery-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            color: var(--primary-green);
+            margin-bottom: 20px;
+        }
+
+        /* Filter Buttons */
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 60px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 12px 30px;
+            background: white;
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .gallery-item {
+            height: 400px;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s ease;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-item-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+
+        .gallery-item:hover .gallery-item-overlay {
+            transform: translateY(0);
+        }
+
+        .gallery-item-overlay h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .gallery-item-overlay p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Hidden class for filtering */
+        .gallery-item.hidden {
+            display: none;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-green);
+            padding: 60px 50px 40px;
+            color: var(--text-light);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--gold);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-section a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--gold);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(212, 165, 116, 0.2);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                padding: 20px 30px;
+            }
+
+            .gallery-container {
+                padding: 120px 30px 60px;
+            }
+
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .filter-btn {
+                width: 200px;
+            }
+
+            .menu-links a {
+                font-size: 2rem;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <a href="index.html" class="nav-logo">
+            <div class="logo-circle">PN</div>
+            <span class="logo-text">Pawdy Neighbors</span>
+        </a>
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- Menu Overlay -->
+    <div class="menu-overlay" id="menuOverlay">
+        <ul class="menu-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="boulevard.html">Boulevard</a></li>
+            <li><a href="al-manzil.html">Al Manzil</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+    </div>
+
+    <!-- Gallery Container -->
+    <div class="gallery-container">
+        <div class="gallery-header">
+            <h1>Our Gallery</h1>
+            <p style="font-size: 1.1rem; color: #666;">Moments that make us smile</p>
+        </div>
+
+        <!-- Filter Buttons -->
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="boulevard">Boulevard</button>
+            <button class="filter-btn" data-filter="al-manzil">Al Manzil</button>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div class="gallery-grid">
+            <div class="gallery-item" data-category="boulevard">
+                <img src="https://images.unsplash.com/photo-587300003388-59208cc962cb?w=600&q=80" alt="Hotel room">
+                <div class="gallery-item-overlay">
+                    <h3>Luxury Pet Suites</h3>
+                    <p>Boulevard</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="boulevard">
+                <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&q=80" alt="Happy dog">
+                <div class="gallery-item-overlay">
+                    <h3>Happy Guests</h3>
+                    <p>Boulevard</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="al-manzil">
+                <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&q=80" alt="Cafe">
+                <div class="gallery-item-overlay">
+                    <h3>Cozy Café Vibes</h3>
+                    <p>Al Manzil</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="boulevard">
+                <img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?w=600&q=80" alt="Grooming">
+                <div class="gallery-item-overlay">
+                    <h3>Grooming Studio</h3>
+                    <p>Boulevard</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="boulevard">
+                <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&q=80" alt="Restaurant">
+                <div class="gallery-item-overlay">
+                    <h3>Pet-Friendly Dining</h3>
+                    <p>Boulevard</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="al-manzil">
+                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&q=80" alt="Cafe interior">
+                <div class="gallery-item-overlay">
+                    <h3>Downtown Atmosphere</h3>
+                    <p>Al Manzil</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="boulevard">
+                <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=600&q=80" alt="Dogs playing">
+                <div class="gallery-item-overlay">
+                    <h3>Playtime Fun</h3>
+                    <p>Boulevard</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="al-manzil">
+                <img src="https://images.unsplash.com/photo-1534351590666-13e3e96b5017?w=600&q=80" alt="Pet care">
+                <div class="gallery-item-overlay">
+                    <h3>Expert Care</h3>
+                    <p>Al Manzil</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="boulevard">
+                <img src="https://images.unsplash.com/photo-1415369629372-26f2fe60c467?w=600&q=80" alt="Coffee">
+                <div class="gallery-item-overlay">
+                    <h3>Restaurant Details</h3>
+                    <p>Boulevard</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="al-manzil">
+                <img src="https://images.unsplash.com/photo-1525351326368-efbb5cb6814d?w=600&q=80" alt="Coffee shop">
+                <div class="gallery-item-overlay">
+                    <h3>Coffee & Dogs</h3>
+                    <p>Al Manzil</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="boulevard">
+                <img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=600&q=80" alt="Dogs">
+                <div class="gallery-item-overlay">
+                    <h3>Community</h3>
+                    <p>Boulevard</p>
+                </div>
+            </div>
+            <div class="gallery-item" data-category="al-manzil">
+                <img src="https://images.unsplash.com/photo-1558788353-f76d92427f16?w=600&q=80" alt="Cafe culture">
+                <div class="gallery-item-overlay">
+                    <h3>Café Culture</h3>
+                    <p>Al Manzil</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Locations</h3>
+                <ul>
+                    <li><a href="boulevard.html">Boulevard</a></li>
+                    <li><a href="al-manzil.html">Al Manzil</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="gallery.html">Gallery</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul>
+                    <li><a href="contact.html">Contact Us</a></li>
+                    <li><a href="https://instagram.com/pawdyneighbors" target="_blank">Instagram</a></li>
+                    <li><a href="https://wa.me/971501234567" target="_blank">WhatsApp</a></li>
+                    <li><a href="mailto:hello@pawdyneighbors.ae">Email</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 Pawdy Neighbors - All Rights Reserved
+        </div>
+    </footer>
+
+    <script>
+        // Hamburger menu toggle
+        const hamburger = document.getElementById('hamburger');
+        const menuOverlay = document.getElementById('menuOverlay');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            menuOverlay.classList.toggle('active');
+        });
+
+        // Close menu when clicking on a link
+        document.querySelectorAll('.menu-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                menuOverlay.classList.remove('active');
+            });
+        });
+
+        // Close menu when clicking outside
+        menuOverlay.addEventListener('click', (e) => {
+            if (e.target === menuOverlay) {
+                hamburger.classList.remove('active');
+                menuOverlay.classList.remove('active');
+            }
+        });
+
+        // Gallery filtering
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const galleryItems = document.querySelectorAll('.gallery-item');
+
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                // Add active class to clicked button
+                button.classList.add('active');
+
+                const filter = button.getAttribute('data-filter');
+
+                galleryItems.forEach(item => {
+                    if (filter === 'all') {
+                        item.classList.remove('hidden');
+                    } else {
+                        if (item.getAttribute('data-category') === filter) {
+                            item.classList.remove('hidden');
+                        } else {
+                            item.classList.add('hidden');
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

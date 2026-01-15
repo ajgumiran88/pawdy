@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawdy Neighbors - Dubai</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-green: #5a7460;
+            --dark-green: #3d4f42;
+            --cream: #f5f3ed;
+            --gold: #d4a574;
+            --text-dark: #2c2c2c;
+            --text-light: #ffffff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 25px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(20px);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--cream);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-green);
+            border: 2px solid var(--primary-green);
+        }
+
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--text-light);
+            letter-spacing: 0.05em;
+        }
+
+        .hamburger {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger span {
+            width: 30px;
+            height: 2px;
+            background: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(8px, 8px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(7px, -7px);
+        }
+
+        /* Menu Overlay */
+        .menu-overlay {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 100%;
+            height: 100vh;
+            background: rgba(26, 26, 26, 0.98);
+            backdrop-filter: blur(20px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: right 0.4s ease;
+        }
+
+        .menu-overlay.active {
+            right: 0;
+        }
+
+        .menu-links {
+            list-style: none;
+            text-align: center;
+        }
+
+        .menu-links li {
+            margin: 30px 0;
+        }
+
+        .menu-links a {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            color: var(--text-light);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-weight: 600;
+        }
+
+        .menu-links a:hover {
+            color: var(--gold);
+        }
+
+        /* Split Container */
+        .container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+            margin-top: 100px;
+        }
+
+        .venue {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: flex 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: calc(100vh - 100px);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .venue:hover {
+                flex: 1.5;
+            }
+
+            .venue:hover .bg-image {
+                transform: scale(1.1);
+            }
+
+            .venue:hover .overlay {
+                background: rgba(0, 0, 0, 0.3);
+            }
+
+            .venue:hover .logo {
+                transform: scale(1.1);
+            }
+
+            .venue:hover h1 {
+                font-size: 5rem;
+                transform: translateY(-10px);
+            }
+        }
+
+        .bg-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            transition: background 0.6s ease;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .logo {
+            width: 120px;
+            height: 120px;
+            background: rgba(245, 243, 237, 0.95);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+            border: 3px solid var(--primary-green);
+            transition: transform 0.6s ease;
+        }
+
+        .logo-text-circle {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            letter-spacing: 0.05em;
+            transition: all 0.6s ease;
+        }
+
+        .venue-name {
+            font-size: 1.2rem;
+            color: var(--gold);
+            margin-bottom: 25px;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+
+        .description {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            max-width: 400px;
+            margin-bottom: 40px;
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease 0.2s;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .description {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            .venue:hover .description {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cta-button {
+            padding: 18px 45px;
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+            font-size: 0.9rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-weight: 500;
+            opacity: 1;
+            transform: translateY(0);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .cta-button {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            .venue:hover .cta-button {
+                opacity: 1;
+                transform: translateY(0);
+                transition-delay: 0.3s;
+            }
+        }
+
+        .cta-button:hover {
+            background: white;
+            color: #1a1a1a;
+            transform: translateY(-3px) !important;
+            opacity: 1 !important;
+        }
+
+        /* Boulevard */
+        #boulevard .bg-image {
+            background-image: url('https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=1920&q=80');
+        }
+
+        #boulevard {
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Al Manzil */
+        #al-manzil .bg-image {
+            background-image: url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1920&q=80');
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark-green);
+            padding: 60px 50px 40px;
+            color: var(--text-light);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-section h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--gold);
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-section a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: color 0.3s ease;
+        }
+
+        .footer-section a:hover {
+            color: var(--gold);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(212, 165, 116, 0.2);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            h1 {
+                font-size: 3.5rem;
+            }
+
+            .logo {
+                width: 100px;
+                height: 100px;
+            }
+
+            .logo-text-circle {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 20px 30px;
+            }
+
+            .logo-text {
+                font-size: 1.3rem;
+            }
+
+            .logo-circle {
+                width: 45px;
+                height: 45px;
+                font-size: 1rem;
+            }
+
+            .container {
+                flex-direction: column;
+                margin-top: 90px;
+            }
+
+            .venue {
+                flex: 1;
+                min-height: 50vh;
+            }
+
+            h1 {
+                font-size: 3rem;
+            }
+
+            .venue-name {
+                font-size: 1rem;
+            }
+
+            .logo {
+                width: 90px;
+                height: 90px;
+                margin-bottom: 30px;
+            }
+
+            .logo-text-circle {
+                font-size: 1.8rem;
+            }
+
+            .subtitle {
+                font-size: 0.9rem;
+                letter-spacing: 0.15em;
+            }
+
+            .description {
+                font-size: 0.9rem;
+                max-width: 90%;
+                padding: 0 20px;
+            }
+
+            .cta-button {
+                padding: 15px 35px;
+                font-size: 0.8rem;
+            }
+
+            #boulevard {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .menu-links a {
+                font-size: 2rem;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .venue {
+                min-height: 50vh;
+            }
+
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .venue-name {
+                font-size: 0.9rem;
+            }
+
+            .logo {
+                width: 80px;
+                height: 80px;
+                margin-bottom: 25px;
+            }
+
+            .logo-text-circle {
+                font-size: 1.5rem;
+            }
+
+            .subtitle {
+                font-size: 0.8rem;
+                letter-spacing: 0.15em;
+                margin-bottom: 20px;
+            }
+
+            .description {
+                font-size: 0.85rem;
+                line-height: 1.6;
+                margin-bottom: 30px;
+            }
+
+            .cta-button {
+                padding: 14px 30px;
+                font-size: 0.75rem;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+
+            .menu-links a {
+                font-size: 1.8rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .logo {
+                width: 70px;
+                height: 70px;
+            }
+
+            .logo-text-circle {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <a href="index.html" class="nav-logo">
+            <div class="logo-circle">PN</div>
+            <span class="logo-text">Pawdy Neighbors</span>
+        </a>
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- Menu Overlay -->
+    <div class="menu-overlay" id="menuOverlay">
+        <ul class="menu-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="boulevard.html">Boulevard</a></li>
+            <li><a href="al-manzil.html">Al Manzil</a></li>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="services.html">Services</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+        </ul>
+    </div>
+
+    <!-- Split Entry -->
+    <div class="container">
+        <!-- Boulevard -->
+        <div class="venue" id="boulevard">
+            <div class="bg-image"></div>
+            <div class="overlay"></div>
+            <div class="content">
+                <div class="logo">
+                    <div class="logo-text-circle">PN</div>
+                </div>
+                <h1>Pawdy Neighbors</h1>
+                <p class="venue-name">Boulevard</p>
+                <p class="subtitle">Hotel • Grooming • Restaurant</p>
+                <p class="description">
+                    The full Pawdy experience. Where pets check in, chill out, and dine in style with luxury boarding, professional grooming, and a pet-friendly restaurant.
+                </p>
+                <a href="boulevard.html" class="cta-button">Explore Boulevard</a>
+            </div>
+        </div>
+
+        <!-- Al Manzil -->
+        <div class="venue" id="al-manzil">
+            <div class="bg-image"></div>
+            <div class="overlay"></div>
+            <div class="content">
+                <div class="logo">
+                    <div class="logo-text-circle">PN</div>
+                </div>
+                <h1>Pawdy Neighbors</h1>
+                <p class="venue-name">Al Manzil</p>
+                <p class="subtitle">Grooming • Café Restaurant</p>
+                <p class="description">
+                    Your downtown spot for good dogs and good food. A friendly café and grooming studio where pets are always welcome and tails never stop wagging.
+                </p>
+                <a href="al-manzil.html" class="cta-button">Explore Al Manzil</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Locations</h3>
+                <ul>
+                    <li><a href="boulevard.html">Boulevard</a></li>
+                    <li><a href="al-manzil.html">Al Manzil</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="gallery.html">Gallery</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <ul>
+                    <li><a href="contact.html">Contact Us</a></li>
+                    <li><a href="https://instagram.com/pawdyneighbors" target="_blank">Instagram</a></li>
+                    <li><a href="https://wa.me/971501234567" target="_blank">WhatsApp</a></li>
+                    <li><a href="mailto:hello@pawdyneighbors.ae">Email</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            © 2026 Pawdy Neighbors - All Rights Reserved
+        </div>
+    </footer>
+
+    <script>
+        // Hamburger menu toggle
+        const hamburger = document.getElementById('hamburger');
+        const menuOverlay = document.getElementById('menuOverlay');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            menuOverlay.classList.toggle('active');
+        });
+
+        // Close menu when clicking on a link
+        document.querySelectorAll('.menu-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                menuOverlay.classList.remove('active');
+            });
+        });
+
+        // Close menu when clicking outside
+        menuOverlay.addEventListener('click', (e) => {
+            if (e.target === menuOverlay) {
+                hamburger.classList.remove('active');
+                menuOverlay.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
